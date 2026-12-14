@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Peta Kesehatan Kabupaten Grobogan</title>
+  <meta name="description" content="Peta tematik tenaga kesehatan dan fasilitas pelayanan kesehatan per kecamatan di Kabupaten Grobogan, hasil project QGIS.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#beranda">
+      <span class="brand-name">Peta Kesehatan Grobogan</span>
+      <span class="brand-sub">Tenaga dan fasilitas kesehatan di 19 kecamatan</span>
+    </a>
+    <nav class="mainnav" aria-label="Menu utama">
+      <a href="#beranda" data-nav="beranda">Beranda</a>
+      <a href="#tentang" data-nav="tentang">Tentang</a>
+      <a href="#peta" data-nav="peta">Peta</a>
+      <a href="#data" data-nav="data">Data</a>
+    </nav>
+  </header>
+
+  <div id="notice" class="notice" hidden></div>
+
+  <main>
+    <!-- ================= BERANDA ================= -->
+    <section id="page-beranda" class="page" aria-labelledby="h-beranda">
+      <div class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">Project Sistem Informasi Geografis</p>
+          <h1 id="h-beranda">Seberapa merata layanan kesehatan di Kabupaten Grobogan?</h1>
+          <p class="lead">Peta tematik ini menampilkan sembilan indikator tenaga kesehatan dan fasilitas pelayanan kesehatan di setiap kecamatan, sehingga wilayah yang lebih unggul maupun yang masih tertinggal bisa langsung terlihat.</p>
+          <div class="cta">
+            <a class="btn btn-solid" href="#peta">Buka peta</a>
+            <a class="btn btn-line" href="#data">Lihat data</a>
+          </div>
+        </div>
+        <figure class="hero-fig">
+          <svg id="thumb" viewBox="0 0 600 340" role="img" aria-label="Peta kecil jumlah indikator kelas tinggi per kecamatan"></svg>
+          <figcaption id="thumb-cap">Jumlah indikator kelas tinggi per kecamatan</figcaption>
+        </figure>
+      </div>
+
+      <div class="wrap">
+        <div class="kpis" id="kpis"></div>
+
+        <h2 class="sec-title">Temuan utama</h2>
+        <ul class="findings" id="findings"></ul>
+
+        <h2 class="sec-title">Pilih indikator untuk melihat petanya</h2>
+        <div class="cards" id="ind-cards"></div>
+      </div>
+    </section>
+
+    <!-- ================= TENTANG ================= -->
+    <section id="page-tentang" class="page" aria-labelledby="h-tentang" hidden>
+      <div class="wrap narrow">
+        <h1 id="h-tentang" class="page-title">Tentang project ini</h1>
+
+        <h2>Latar belakang</h2>
+        <p>Kabupaten Grobogan di Jawa Tengah terdiri atas 19 kecamatan dengan luas wilayah sekitar 2.000 km² dan penduduk sekitar 1,5 juta jiwa (BPS, <em>Kabupaten Grobogan Dalam Angka 2024</em>). Wilayah seluas ini membuat ketersediaan tenaga dan sarana kesehatan tidak otomatis merata. Data jumlah per kecamatan biasanya berupa tabel, sehingga sulit melihat pola keruangannya. Project ini mengubah tabel tersebut menjadi peta tematik.</p>
+
+        <h2>Tujuan</h2>
+        <ul>
+          <li>Memvisualisasikan persebaran sembilan indikator kesehatan per kecamatan.</li>
+          <li>Mengidentifikasi kecamatan dengan sumber daya kesehatan yang relatif tinggi dan rendah.</li>
+          <li>Menyajikan hasilnya dalam bentuk peta web yang mudah dibuka dan dibagikan.</li>
+        </ul>
+
+        <h2>Indikator</h2>
+        <p><strong>Tenaga kesehatan:</strong> perawat, bidan, tenaga kefarmasian, tenaga gizi.<br>
+        <strong>Fasilitas pelayanan:</strong> rumah sakit umum, rumah sakit khusus, puskesmas rawat inap, puskesmas non rawat inap, klinik pratama.</p>
+
+        <h2>Data dan sumber</h2>
+        <table class="plain">
+          <tr><th>Data spasial</th><td>Shapefile batas kecamatan (poligon, WGS 84 / EPSG:4326). Sumber: LapakGIS.com, Batas Kecamatan AR Edisi Juli 2026.</td></tr>
+          <tr><th>Data non spasial</th><td>Berkas CSV jumlah tenaga dan fasilitas kesehatan per kecamatan, dikompilasi penyusun.</td></tr>
+          <tr><th>Kunci penghubung</th><td>Kolom Kecamatan pada CSV dengan atribut WADMKC pada shapefile (<em>table join</em>).</td></tr>
+          <tr><th>Peta dasar</th><td>Esri (World Street Map dan World Imagery) dan OpenStreetMap contributors.</td></tr>
+        </table>
+
+        <h2>Metode</h2>
+        <ol class="steps">
+          <li>Memuat CSV dan shapefile ke QGIS 2.18.</li>
+          <li>Menggabungkan keduanya dengan <em>table join</em>.</li>
+          <li>Mengklasifikasikan tiap indikator dengan metode <em>graduated</em>, 3 kelas berinterval sama (rendah, sedang, tinggi).</li>
+          <li>Mengekspor hasilnya dengan plugin qgis2web, lalu menyusunnya menjadi situs ini dengan Leaflet.</li>
+        </ol>
+
+        <h2>Cara membaca peta</h2>
+        <p>Warna menunjukkan kelas relatif terhadap kecamatan lain untuk indikator yang sama. Tenaga kesehatan memakai gradasi biru (muda = rendah, tua = tinggi), fasilitas memakai coklat (rendah), putih (sedang), dan hijau tosca (tinggi). Klik sebuah kecamatan untuk melihat seluruh nilainya.</p>
+
+        <h2>Keterbatasan</h2>
+        <ul>
+          <li>Nilai berupa jumlah absolut dan belum dibandingkan dengan jumlah penduduk atau luas wilayah, sehingga belum menunjukkan rasio kecukupan.</li>
+          <li>Project hanya memuat layer poligon. Lokasi tiap fasilitas (titik) dan jaringan jalan (garis) belum ada.</li>
+          <li>Kelas bersifat relatif antarkecamatan, bukan standar kecukupan pelayanan.</li>
+        </ul>
+
+        <h2>Penyusun</h2>
+        <p>Herlyan, mahasiswa Program Studi Informatika semester 5, Universitas PGRI Semarang. Disusun untuk Ujian Tengah Semester mata kuliah Sistem Informasi Geografis.</p>
+      </div>
+    </section>
+
+    <!-- ================= PETA ================= -->
+    <section id="page-peta" class="page page-map" aria-label="Peta interaktif" hidden>
+      <div class="layout">
+        <div class="picker">
+          <fieldset>
+            <legend>Tenaga kesehatan</legend>
+            <div id="group-tenaga" class="chips"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Fasilitas pelayanan</legend>
+            <div id="group-fasilitas" class="chips"></div>
+          </fieldset>
+          <fieldset class="opts">
+            <legend>Tampilan</legend>
+            <label class="radio"><input type="radio" name="basemap" value="street" checked> Peta jalan (Esri)</label>
+            <label class="radio" id="radio-osm"><input type="radio" name="basemap" value="osm"> OpenStreetMap</label>
+            <label class="radio"><input type="radio" name="basemap" value="sat"> Citra satelit</label>
+            <label class="radio"><input type="radio" name="basemap" value="none"> Tanpa peta dasar</label>
+            <label class="check"><input type="checkbox" id="toggle-labels" checked> Nama kecamatan</label>
+            <label class="slider">Transparansi warna
+              <input type="range" id="opacity" min="30" max="100" value="80">
+            </label>
+          </fieldset>
+        </div>
+
+        <div class="map-wrap">
+          <div id="map" role="application" aria-label="Peta tematik kecamatan"></div>
+          <div class="legend" id="legend" aria-live="polite"></div>
+        </div>
+
+        <aside class="side" aria-label="Ringkasan indikator">
+          <h2 id="ind-title">Indikator</h2>
+          <p id="ind-desc" class="muted"></p>
+          <dl class="stats" id="stats"></dl>
+          <h3>Peringkat kecamatan</h3>
+          <div class="chart-box"><canvas id="chart" role="img" aria-label="Diagram batang jumlah per kecamatan"></canvas></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= DATA ================= -->
+    <section id="page-data" class="page" aria-labelledby="h-data" hidden>
+      <div class="wrap">
+        <h1 id="h-data" class="page-title">Data per kecamatan</h1>
+
+        <div class="toolbar">
+          <label class="search">Cari kecamatan
+            <input type="search" id="search" placeholder="mis. Purwodadi" autocomplete="off">
+          </label>
+          <button type="button" class="btn btn-solid" id="btn-csv">Unduh CSV</button>
+        </div>
+        <div class="table-scroll"><table id="data-table"></table></div>
+        <p class="hint">Klik judul kolom untuk mengurutkan.</p>
+
+        <h2 class="sec-title">Klasifikasi indikator</h2>
+        <p class="muted">Batas kelas dihitung dari nilai terkecil dan terbesar tiap indikator, dibagi tiga interval sama (sama dengan pengaturan <em>graduated</em> di QGIS).</p>
+        <div class="table-scroll"><table id="class-table" class="plain-table"></table></div>
+
+        <h2 class="sec-title">Rekap kelas per kecamatan</h2>
+        <p class="muted">R = rendah, S = sedang, T = tinggi. Diurutkan dari kecamatan dengan indikator kelas tinggi terbanyak.</p>
+        <div class="table-scroll"><table id="matrix" class="plain-table matrix"></table></div>
+
+        <h2 class="sec-title">Jumlah indikator kelas tinggi</h2>
+        <div class="chart-wide"><canvas id="chart-high" role="img" aria-label="Diagram jumlah indikator kelas tinggi per kecamatan"></canvas></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Proyek UTS Sistem Informasi Geografis, Informatika, Universitas PGRI Semarang</span>
+    <span>Batas kecamatan: LapakGIS.com · Peta dasar: Esri, OpenStreetMap</span>
+  </footer>
+
+  <!-- Data peta dari ekspor qgis2web (satu layer cukup, atribut hasil join sama di semua layer) -->
+  <script src="layers/peawat_8.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
